@@ -1,40 +1,107 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="aurora" data-mode="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>TaskFlow – Kanban Board</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <header class="topbar">
-    <h1>TaskFlow</h1>
-    <form id="task-form" autocomplete="off">
-      <input id="task-title" type="text" placeholder="New task title…" maxlength="80">
-      <select id="task-priority" aria-label="Priority">
-        <option value="low">Low</option>
-        <option value="medium" selected>Medium</option>
-        <option value="high">High</option>
-      </select>
-      <button type="submit">Add Task</button>
-    </form>
-  </header>
-  <p id="error" class="error" role="alert"></p>
+  <div class="splash" id="splash"><div class="splash-logo">⚡</div><p>TaskFlow</p></div>
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+  <div class="stars" aria-hidden="true"></div>
+  <div class="spot" aria-hidden="true"></div>
 
-  <main id="board" class="board">
-    <section class="column">
-      <h2>To Do <span class="count" id="count-todo">0</span></h2>
-      <div class="cards" id="todo"></div>
+  <div class="app">
+    <aside class="side">
+      <div class="brand">
+        <span class="logo">⚡</span>
+        <div><h1>TaskFlow</h1><p>Sprint &amp; Kanban Workspace</p></div>
+      </div>
+
+      <div class="ring-box">
+        <div class="ring">
+          <svg viewBox="0 0 80 80"><circle class="ring-bg" cx="40" cy="40" r="34"/><circle class="ring-fill" id="ring-fill" cx="40" cy="40" r="34"/></svg>
+          <b id="progress-pct">0%</b>
+        </div>
+        <span id="progress-label">0 of 0 done</span>
+      </div>
+
+      <h3>Priority filter</h3>
+      <div class="chips" id="chips">
+        <button data-level="all" class="active">All</button>
+        <button data-level="high">🔴 High</button>
+        <button data-level="medium">🟡 Medium</button>
+        <button data-level="low">🟢 Low</button>
+      </div>
+
+      <h3>Actions</h3>
+      <button id="import-btn" type="button" class="btn btn-cyan"><span class="spinner"></span><span id="import-text">⬇ Import sample tasks</span></button>
+      <button id="clear-btn" type="button" class="btn btn-danger">🗑 Clear board</button>
+
+      <h3>Look &amp; feel</h3>
+      <div class="look">
+        <div class="themes" role="group" aria-label="Choose theme">
+          <button data-theme="aurora" title="Aurora" aria-label="Aurora theme"></button>
+          <button data-theme="sunset" title="Sunset" aria-label="Sunset theme"></button>
+          <button data-theme="ocean" title="Ocean" aria-label="Ocean theme"></button>
+          <button data-theme="forest" title="Forest" aria-label="Forest theme"></button>
+          <button data-theme="candy" title="Candy" aria-label="Candy theme"></button>
+          <button data-theme="neon" title="Neon" aria-label="Neon theme"></button>
+          <button data-theme="gold" title="Royal Gold" aria-label="Royal Gold theme"></button>
+        </div>
+        <button id="mode-btn" type="button" class="mode" aria-label="Toggle light and dark mode">🌙</button>
+      </div>
+      <p class="hint"><kbd>N</kbd> new task &nbsp; <kbd>/</kbd> search</p>
+    </aside>
+
+    <section class="main">
+      <header class="head">
+        <div><h2 id="greeting">Welcome back</h2><p class="sub">Drag cards, double-click a title to edit.</p></div>
+        <input id="search" type="search" placeholder="🔍 Search tasks…  ( / )" aria-label="Search tasks">
+      </header>
+
+      <section class="stats">
+        <div class="stat"><span class="ico">📋</span><div><b id="stat-total">0</b><small>Total tasks</small></div></div>
+        <div class="stat s-doing"><span class="ico">📝</span><div><b id="stat-todo">0</b><small>To do</small></div></div>
+        <div class="stat s-doing2"><span class="ico">🚀</span><div><b id="stat-doing">0</b><small>In progress</small></div></div>
+        <div class="stat s-done"><span class="ico">🏆</span><div><b id="stat-done">0</b><small>Completed</small></div></div>
+      </section>
+
+      <form id="task-form" class="panel" autocomplete="off">
+        <input id="task-title" type="text" placeholder="✨ What needs to be done?  ( N )" maxlength="80" aria-label="Task title">
+        <input id="task-priority" type="hidden" value="medium">
+        <div class="seg" id="seg" role="group" aria-label="Priority">
+          <button type="button" data-p="low">🟢 Low</button>
+          <button type="button" data-p="medium" class="active">🟡 Medium</button>
+          <button type="button" data-p="high">🔴 High</button>
+        </div>
+        <button type="submit" class="btn btn-main">＋ Add Task</button>
+      </form>
+      <p id="error" class="error" role="alert"></p>
+      <p id="status" class="status" role="status"></p>
+
+      <main id="board" class="board">
+        <section class="column" data-status="todo">
+          <h2><span>📝 To Do</span><span class="count" id="count-todo">0</span></h2>
+          <div class="cards" id="todo"></div>
+        </section>
+        <section class="column" data-status="doing">
+          <h2><span>🚀 In Progress</span><span class="count" id="count-doing">0</span></h2>
+          <div class="cards" id="doing"></div>
+        </section>
+        <section class="column" data-status="done">
+          <h2><span>🏆 Done</span><span class="count" id="count-done">0</span></h2>
+          <div class="cards" id="done"></div>
+        </section>
+      </main>
     </section>
-    <section class="column">
-      <h2>In Progress <span class="count" id="count-doing">0</span></h2>
-      <div class="cards" id="doing"></div>
-    </section>
-    <section class="column">
-      <h2>Done <span class="count" id="count-done">0</span></h2>
-      <div class="cards" id="done"></div>
-    </section>
-  </main>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
   <script src="script.js"></script>
 </body>
 </html>
