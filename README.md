@@ -2,7 +2,7 @@
 
 A colourful, responsive and keyboard-accessible Kanban board built with **vanilla HTML, CSS and JavaScript** during the SkillMe web development internship (Weeks 1-4).
 
-**Live demo:** https://YOUR-USERNAME.github.io/taskflow/
+**Live demo:** https://muthulakshmi-coder.github.io/taskflow/
 
 ![TaskFlow screenshot](screenshot.png)
 
