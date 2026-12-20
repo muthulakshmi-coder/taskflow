@@ -214,3 +214,48 @@ kbd { padding:1px 7px; border-radius:6px; border:1px solid var(--line); backgrou
 .chips [data-level="low"].active, .seg [data-p="low"].active { background:linear-gradient(135deg,#2ee59d,#06b6d4); color:#04251a; box-shadow:0 4px 16px rgba(46,229,157,.5); }
 .btn-danger { background:linear-gradient(135deg,#ff4d6d,#be123c); box-shadow:0 6px 22px rgba(255,77,109,.4); }
 .count { color:#fff; text-shadow:0 1px 3px rgba(0,0,0,.35); }
+
+/* ===== Week 4: accessibility, due dates, progress bar, responsive ===== */
+.skip { position:absolute; left:12px; top:-60px; z-index:200; padding:10px 16px; border-radius:10px; background:#fff; color:#111; font-weight:700; transition:top .2s; }
+.skip:focus { top:12px; }
+:focus-visible { outline:3px solid var(--g4); outline-offset:3px; border-radius:8px; }
+.card:focus-visible { outline:3px solid var(--g4); outline-offset:2px; border-radius:16px; }
+input:focus-visible, select:focus-visible { outline:none; }
+input[type="date"] { color-scheme:dark; min-width:150px; }
+[data-mode="light"] input[type="date"] { color-scheme:light; }
+
+.due { margin-left:8px; font-size:.7rem; padding:2px 9px; border-radius:99px; border:1px solid var(--line); background:var(--field); }
+.due.today { background:#f59e0b; color:#2a1600; border-color:transparent; font-weight:700; }
+.due.overdue { background:#ff4d6d; color:#fff; border-color:transparent; font-weight:700; animation:warn 1.6s ease-in-out infinite; }
+.due.ok { opacity:.6; }
+@keyframes warn { 50% { box-shadow:0 0 0 5px rgba(255,77,109,.3); } }
+.card.overdue { border-color:#ff4d6d; box-shadow:0 0 0 1px #ff4d6d, 0 0 22px rgba(255,77,109,.4); }
+.card .row { flex-wrap:wrap; gap:4px 0; }
+
+.bar-wrap { margin-top:14px; }
+.bar-top { display:flex; justify-content:space-between; font-size:.85rem; color:var(--muted); margin-bottom:6px; }
+.bar-top b { color:var(--text); }
+.bar { height:12px; border-radius:99px; background:rgba(255,255,255,.12); overflow:hidden; }
+[data-mode="light"] .bar { background:rgba(90,70,170,.15); }
+#bar-fill { height:100%; width:0; border-radius:99px; background:linear-gradient(90deg,#10b981,#22d3ee,var(--g3)); box-shadow:0 0 14px #22d3ee; transition:width .7s cubic-bezier(.2,.9,.3,1.1); }
+
+.column.over .cards::after { content:"⬇ Drop here"; display:block; text-align:center; padding:16px; margin-top:6px; border:2px dashed var(--a1); border-radius:14px; color:var(--a1); font-weight:700; background:color-mix(in srgb,var(--a1) 12%,transparent); }
+
+@media (max-width:1000px) {
+  .side { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:14px; align-items:start; }
+  .side .brand, .side .hint { grid-column:1 / -1; }
+  .side h3 { margin-top:0; }
+  .side .ring-box { flex-direction:row; justify-content:flex-start; padding:0; }
+  .side .ring { width:80px; height:80px; } .side .ring b { font-size:1.1rem; }
+  .hint { display:none; }
+}
+@media (max-width:700px) {
+  .head h2 { font-size:1.35rem; } .head #search { flex:1 1 100%; }
+  #task-form > * { flex:1 1 100%; } #task-form .seg { justify-content:space-between; } #task-form .seg button { flex:1; }
+  .actions button { min-width:44px; min-height:42px; }
+  .chips button, .seg button, .btn, input, select { min-height:42px; }
+  .toasts { left:12px; right:12px; bottom:12px; } .toast { max-width:none; }
+  .column { min-height:0; }
+}
+@media (max-width:400px) { .app { padding:8px; gap:12px; } .stat { padding:10px; gap:8px; } .stat b { font-size:1.35rem; } .stat .ico { width:34px; height:34px; } }
+@media (max-width:1000px) { .sub { display:none; } }

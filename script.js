@@ -96,6 +96,8 @@ function createCard(task) {
                    (animateIds.has(task.id) ? ' pop' : '');
   card.dataset.id = task.id;
   card.draggable = true;
+  card.tabIndex = 0;                              // keyboard users can focus a card
+  card.setAttribute('aria-label', `${task.title}, ${task.priority} priority, in ${task.status}`);
 
   const title = document.createElement('p');
   title.className = 'title';
@@ -119,6 +121,17 @@ function createCard(task) {
   const row = document.createElement('div');
   row.className = 'row';
   row.append(meta, age);
+
+  const state = dueState(task);
+  if (state) {
+    const due = document.createElement('span');
+    due.className = 'due ' + state;
+    due.textContent = (state === 'overdue' ? '⚠ Overdue · ' : state === 'today' ? '⏰ Due today · ' : '📅 ') + formatDue(task.due);
+    row.append(due);
+    if (state === 'overdue') card.classList.add('overdue');
+  }
+  actions.querySelectorAll('button').forEach(b =>
+    b.setAttribute('aria-label', b.getAttribute('aria-label') + ': ' + task.title));
   card.append(title, row, actions);
   return card;
 }
@@ -135,6 +148,21 @@ function countTo(el, to) {
   requestAnimationFrame(step);
 }
 
+// ===== Due dates (stretch goal) =====
+function todayString() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function dueState(task) {
+  if (!task.due) return '';
+  if (task.status === 'done') return 'ok';
+  const today = todayString();
+  return task.due < today ? 'overdue' : task.due === today ? 'today' : 'soon';
+}
+function formatDue(due) {
+  return new Date(due + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+}
+
 function updateProgress() {
   const count = s => tasks.filter(t => t.status === s).length;
   const done = count('done');
@@ -142,18 +170,30 @@ function updateProgress() {
   $('progress-label').textContent = `${done} of ${tasks.length} done`;
   $('progress-pct').textContent = pct + '%';
   $('ring-fill').style.strokeDashoffset = 213.6 * (1 - pct / 100);
+  $('bar-fill').style.width = pct + '%';
+  $('bar-pct').textContent = pct + '%';
+  $('bar').setAttribute('aria-valuenow', pct);
   countTo($('stat-total'), tasks.length);
   STATUSES.forEach(s => countTo($('stat-' + s), count(s)));
 }
 
 // ===== Change data, then save + render =====
-function moveTask(id, newStatus) {
+// Put keyboard focus back on the moved card (render() rebuilds the DOM)
+function focusCard(id, action) {
+  if (!action) return;
+  const card = board.querySelector(`.card[data-id="${id}"]`);
+  if (!card) return;
+  (card.querySelector(`button[data-action="${action}"]:not(:disabled)`) || card).focus();
+}
+
+function moveTask(id, newStatus, focusAction) {
   const task = tasks.find(t => t.id === id);
   if (!task || !STATUSES.includes(newStatus) || task.status === newStatus) return;
   task.status = newStatus;
   animateIds.add(id);
   saveTasks();
   render();
+  focusCard(id, focusAction);
   if (newStatus === 'done') {
     burst(board.querySelector(`.card[data-id="${id}"]`));
     toast('🎉 Task completed!');
@@ -171,7 +211,7 @@ form.addEventListener('submit', event => {
     return;
   }
   errorEl.textContent = '';
-  const task = { id: Date.now(), title, priority: priorityInput.value, status: 'todo' };
+  const task = { id: Date.now(), title, priority: priorityInput.value, status: 'todo', due: $('task-due').value };
   tasks.push(task);
   animateIds.add(task.id);
   form.reset();
@@ -200,7 +240,7 @@ board.addEventListener('click', event => {
     }, 250);
   } else {
     const next = STATUSES.indexOf(task.status) + (btn.dataset.action === 'right' ? 1 : -1);
-    moveTask(id, STATUSES[next]);
+    moveTask(id, STATUSES[next], btn.dataset.action);
   }
 });
 
@@ -209,6 +249,7 @@ board.addEventListener('dragstart', e => {
   const card = e.target.closest('.card');
   if (!card) return;
   e.dataTransfer.setData('text/plain', card.dataset.id);
+  e.dataTransfer.effectAllowed = 'move';
   card.classList.add('dragging');
 });
 board.addEventListener('dragend', () =>
@@ -216,7 +257,8 @@ board.addEventListener('dragend', () =>
 board.addEventListener('dragover', e => {
   const col = e.target.closest('.column');
   if (!col) return;
-  e.preventDefault();
+  e.preventDefault();                       // REQUIRED, otherwise drop never fires
+  e.dataTransfer.dropEffect = 'move';
   col.classList.add('over');
 });
 board.addEventListener('dragleave', e => {
@@ -229,6 +271,19 @@ board.addEventListener('drop', e => {
   e.preventDefault();
   col.classList.remove('over');
   moveTask(Number(e.dataTransfer.getData('text/plain')), col.dataset.status);
+});
+
+// ===== Keyboard alternative: Shift + Arrow moves the focused card =====
+board.addEventListener('keydown', e => {
+  if (!e.shiftKey || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+  const card = e.target.closest('.card');
+  if (!card || e.target.tagName === 'INPUT') return;
+  e.preventDefault();
+  const id = Number(card.dataset.id);
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+  const next = STATUSES.indexOf(task.status) + (e.key === 'ArrowRight' ? 1 : -1);
+  if (next >= 0 && next < STATUSES.length) moveTask(id, STATUSES[next], 'card');
 });
 
 // ===== Double-click a title to edit =====

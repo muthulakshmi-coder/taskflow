@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="skip" href="#board">Skip to board</a>
   <div class="splash" id="splash"><div class="splash-logo">⚡</div><p>TaskFlow</p></div>
   <div class="aurora" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <div class="stars" aria-hidden="true"></div>
@@ -60,7 +61,7 @@
 
     <section class="main">
       <header class="head">
-        <div><h2 id="greeting">Welcome back</h2><p class="sub">Drag cards, double-click a title to edit.</p></div>
+        <div><h2 id="greeting">Welcome back</h2><p class="sub">Drag cards to move them, or focus a card and press <kbd>Shift</kbd> + <kbd>←</kbd>/<kbd>→</kbd>. Double-click a title to edit.</p></div>
         <input id="search" type="search" placeholder="🔍 Search tasks…  ( / )" aria-label="Search tasks">
       </header>
 
@@ -71,9 +72,15 @@
         <div class="stat s-done"><span class="ico">🏆</span><div><b id="stat-done">0</b><small>Completed</small></div></div>
       </section>
 
+      <div class="bar-wrap">
+        <div class="bar-top"><span>Sprint progress</span><b id="bar-pct">0%</b></div>
+        <div class="bar" id="bar" role="progressbar" aria-label="Percentage of tasks done" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="bar-fill"></div></div>
+      </div>
+
       <form id="task-form" class="panel" autocomplete="off">
         <input id="task-title" type="text" placeholder="✨ What needs to be done?  ( N )" maxlength="80" aria-label="Task title">
         <input id="task-priority" type="hidden" value="medium">
+        <input id="task-due" type="date" aria-label="Due date (optional)" title="Due date (optional)">
         <div class="seg" id="seg" role="group" aria-label="Priority">
           <button type="button" data-p="low">🟢 Low</button>
           <button type="button" data-p="medium" class="active">🟡 Medium</button>
@@ -85,15 +92,15 @@
       <p id="status" class="status" role="status"></p>
 
       <main id="board" class="board">
-        <section class="column" data-status="todo">
+        <section class="column" data-status="todo" aria-label="To Do column">
           <h2><span>📝 To Do</span><span class="count" id="count-todo">0</span></h2>
           <div class="cards" id="todo"></div>
         </section>
-        <section class="column" data-status="doing">
+        <section class="column" data-status="doing" aria-label="In Progress column">
           <h2><span>🚀 In Progress</span><span class="count" id="count-doing">0</span></h2>
           <div class="cards" id="doing"></div>
         </section>
-        <section class="column" data-status="done">
+        <section class="column" data-status="done" aria-label="Done column">
           <h2><span>🏆 Done</span><span class="count" id="count-done">0</span></h2>
           <div class="cards" id="done"></div>
         </section>
